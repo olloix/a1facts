@@ -4,6 +4,7 @@ from agno.agent import Agent
 from textwrap import dedent
 from datetime import datetime
 from colored import cprint
+from a1facts.utils.logger import logger
 
 class QueryAgent:
     def __init__(self, ontology: KnowledgeOntology, mytools: list):
@@ -31,6 +32,12 @@ class QueryAgent:
         # Try to answer with the knowledge graph first
         result = self.agent.run(dedent(f"""Answer the question in %QUERY%, 
         Use as many tools as you need to get the information necessary to answer the query.
-        %QUERY%: {query}"""))     
+        %QUERY%: {query}
+        Today is {datetime.now().strftime("%Y-%m-%d")}
+        """))     
 
+        if not result.content:
+            logger.system(f"No answer found to {query}, returning fallback.")
+            return "A verifiable answer is not available."
+        
         return result.content
